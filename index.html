@@ -104,17 +104,66 @@ function beginRecording(){
   if(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')){
     options.mimeType='video/webm;codecs=vp8,opus';
   }
-  recorder=new MediaRecorder(stream,options);
+  recorder=new MediaRecorder(stream,{
+  ...options,
+  videoBitsPerSecond:1000000,
+  audioBitsPerSecond:64000
+});
   recorder.ondataavailable=e=>{
     if(e.data.size>0)chunks.push(e.data);
   };
-  recorder.onstop=()=>{
-    const videoBlob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
-    console.log('Video grabado:',videoBlob.size,'bytes');
-    stream.getTracks().forEach(track=>track.stop());
-    camera.classList.add('hidden');
-    done.classList.remove('hidden');
+  
+recorder.onstop=async()=>{
+  const videoBlob=new Blob(chunks,{
+    type:recorder.mimeType||'video/webm'
+  });
+
+  stream.getTracks().forEach(track=>track.stop());
+
+  camera.classList.remove('hidden');
+  statusText.textContent='Preparando tu recuerdo...';
+  recordingText.textContent='Enviando video a Google Drive...';
+  finish.classList.add('hidden');
+
+  if(videoBlob.size>5500000){
+    statusText.textContent='El video es demasiado grande. Debemos ajustar la grabación.';
+    recordingText.textContent='No se ha enviado.';
+    return;
+  }
+
+  const reader=new FileReader();
+
+  reader.onload=async()=>{
+    try{
+      const base64=reader.result.split(',')[1];
+
+      const params=new URLSearchParams();
+      params.append('videoData',base64);
+      params.append('mimeType',videoBlob.type);
+
+      await fetch(
+        'https://script.google.com/macros/s/AKfycbxcj2nz794g1g2BYn6Ebh0jz9WYaAHbtcsestazHeSK78j8bE1WoFz-8Y50XLrSvGEX/exec',
+        {
+          method:'POST',
+          mode:'no-cors',
+          body:params
+        }
+      );
+
+      statusText.textContent='Solicitud de envío completada.';
+      recordingText.textContent='Comprueba que el video aparezca en Google Drive.';
+    }catch(error){
+      statusText.textContent='No se pudo enviar el video.';
+      recordingText.textContent='Intenta nuevamente.';
+    }
   };
+
+  reader.onerror=()=>{
+    statusText.textContent='Error al preparar el video.';
+  };
+
+  reader.readAsDataURL(videoBlob);
+};
   recorder.start();
   elapsed=0;
   finish.classList.remove('hidden');
