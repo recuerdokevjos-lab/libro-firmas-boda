@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de firmas | Cindy & Daniel</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  font-family:Georgia,serif;
+  background:#f5f0e9;color:#51443b;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;text-align:center
+}
+main{width:100%;max-width:480px}
+h1{font-size:38px;font-weight:normal;margin:15px 0}
+.names{font-size:20px;letter-spacing:3px}
+.line{width:65px;height:1px;background:#b69a78;margin:25px auto}
+p{font-family:Arial,sans-serif;line-height:1.6}
+button{
+  border:0;border-radius:30px;padding:15px 28px;
+  background:#8c7157;color:white;font-size:16px;
+  margin:10px;cursor:pointer
+}
+button:disabled{opacity:.5}
+video{width:100%;border-radius:14px;background:#222;margin-top:15px}
+#recording{color:#9b5145;font-family:Arial,sans-serif}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="names">CINDY & DANIEL</div>
+  <div class="line"></div>
+  <h1>Nuestro libro de recuerdos</h1>
+  <p>Este día será aún más especial con tus palabras.<br>
+  Déjanos un mensaje que podamos recordar siempre.</p>
+
+  <section id="welcome">
+    <button id="start">Grabar mi mensaje</button>
+  </section>
+
+  <section id="camera" class="hidden">
+    <p id="status">Preparando la cámara...</p>
+    <video id="preview" autoplay muted playsinline></video>
+    <p id="recording"></p>
+    <button id="finish" class="hidden">Finalizar grabación</button>
+  </section>
+
+  <section id="done" class="hidden">
+    <h1>¡Muchas gracias!</h1>
+    <p>Tu mensaje es un recuerdo muy especial para nosotros.</p>
+    <button id="again">Volver al inicio</button>
+  </section>
+</main>
+
+<script>
+const welcome=document.getElementById('welcome');
+const camera=document.getElementById('camera');
+const done=document.getElementById('done');
+const preview=document.getElementById('preview');
+const statusText=document.getElementById('status');
+const recordingText=document.getElementById('recording');
+const finish=document.getElementById('finish');
+
+let stream=null;
+let recorder=null;
+let chunks=[];
+let countdown=null;
+let elapsed=0;
+
+document.getElementById('start').onclick=async()=>{
+  welcome.classList.add('hidden');
+  camera.classList.remove('hidden');
+  statusText.textContent='Solicitando permiso para usar la cámara...';
+
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user',width:{ideal:1280}},
+      audio:true
+    });
+    preview.srcObject=stream;
+    statusText.textContent='Prepárate...';
+    let n=3;
+    recordingText.textContent=n;
+    countdown=setInterval(()=>{
+      n--;
+      recordingText.textContent=n>0?n:'¡Grabando!';
+      if(n<=0){
+        clearInterval(countdown);
+        beginRecording();
+      }
+    },1000);
+  }catch(error){
+    statusText.textContent='No se pudo acceder a la cámara. Revisa los permisos del navegador.';
+  }
+};
+
+function beginRecording(){
+  chunks=[];
+  let options={};
+  if(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')){
+    options.mimeType='video/webm;codecs=vp8,opus';
+  }
+  recorder=new MediaRecorder(stream,options);
+  recorder.ondataavailable=e=>{
+    if(e.data.size>0)chunks.push(e.data);
+  };
+  recorder.onstop=()=>{
+    const videoBlob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    console.log('Video grabado:',videoBlob.size,'bytes');
+    stream.getTracks().forEach(track=>track.stop());
+    camera.classList.add('hidden');
+    done.classList.remove('hidden');
+  };
+  recorder.start();
+  elapsed=0;
+  finish.classList.remove('hidden');
+  finish.disabled=false;
+  finish.textContent='Finalizar grabación';
+  recordingText.textContent='Grabando: 0 / 30 segundos';
+  const timer=setInterval(()=>{
+    elapsed++;
+    recordingText.textContent='Grabando: '+elapsed+' / 30 segundos';
+    if(elapsed>=30){
+      clearInterval(timer);
+      recorder.stop();
+    }
+  },1000);
+  finish.onclick=()=>{
+    clearInterval(timer);
+    if(recorder && recorder.state==='recording')recorder.stop();
+  };
+}
+
+document.getElementById('again').onclick=()=>{
+  done.classList.add('hidden');
+  welcome.classList.remove('hidden');
+  finish.classList.add('hidden');
+  recordingText.textContent='';
+};
+</script>
+</body>
+</html>
