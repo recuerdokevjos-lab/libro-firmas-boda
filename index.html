@@ -137,18 +137,19 @@ recorder.onstop=async()=>{
     try{
       const base64=reader.result.split(',')[1];
 
-      const params=new URLSearchParams();
-      params.append('videoData',base64);
-      params.append('mimeType',videoBlob.type);
+   const formData = new FormData();
+   formData.append('videoData', base64);
+   formData.append('mimeType', videoBlob.type);
 
-      await fetch(
-        'https://script.google.com/macros/s/AKfycbyJKAyE88F1tlIaLosAaiwAsxbbZa2J0zD21pHgs9dAli16tsRwWi736xD-K_5EK0xp/exec',
-        {
-          method:'POST',
-          mode:'no-cors',
-          body:params
-        }
-      );
+   await fetch(
+     'https://script.google.com/macros/s/AKfycbyJKAyE88F1tlIaLosAaiwAsxbbZa2J0zD21pHgs9dAli16tsRwWi736xD-K_5EK0xp/exec',
+     {
+       method: 'POST',
+       mode: 'no-cors',
+       body: formData
+     }
+   );
+
 
       statusText.textContent='Solicitud de envío completada.';
       recordingText.textContent='Comprueba que el video aparezca en Google Drive.';
