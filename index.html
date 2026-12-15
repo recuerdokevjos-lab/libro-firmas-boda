@@ -349,6 +349,7 @@ video{
       </div>
       <p id="recording"></p>
       <button id="finish" class="hidden">Finalizar grabación</button>
+      <button id="backHome" class="hidden">Grabar otro mensaje</button>
     </section>
 
     <section id="done" class="hidden">
@@ -368,6 +369,7 @@ const statusText=document.getElementById('status');
 const countdownOverlay=document.getElementById('countdownOverlay');
 const recordingText=document.getElementById('recording');
 const finish=document.getElementById('finish');
+const backHome=document.getElementById('backHome');
 const fsToggle=document.getElementById('fsToggle');
 
 function showCountdown(text){
@@ -378,6 +380,23 @@ function showCountdown(text){
 function hideCountdown(){
   countdownOverlay.textContent='';
   countdownOverlay.classList.add('hidden');
+}
+
+function resetToWelcome(){
+  clearInterval(countdown);
+  if(stream){
+    stream.getTracks().forEach(track=>track.stop());
+    stream=null;
+  }
+  preview.srcObject=null;
+  hideCountdown();
+  recordingText.textContent='';
+  statusText.textContent='Preparando la cámara...';
+  finish.classList.add('hidden');
+  backHome.classList.add('hidden');
+  camera.classList.add('hidden');
+  done.classList.add('hidden');
+  welcome.classList.remove('hidden');
 }
 
 fsToggle.onclick=async()=>{
@@ -407,6 +426,7 @@ let elapsed=0;
 document.getElementById('start').onclick=async()=>{
   welcome.classList.add('hidden');
   camera.classList.remove('hidden');
+  backHome.classList.add('hidden');
   recordingText.textContent='';
   hideCountdown();
   statusText.textContent='Solicitando permiso para usar la cámara...';
@@ -436,6 +456,7 @@ document.getElementById('start').onclick=async()=>{
   }catch(error){
     hideCountdown();
     statusText.textContent='No se pudo acceder a la cámara. Revisa los permisos del navegador.';
+    backHome.classList.remove('hidden');
   }
 };
 
@@ -460,17 +481,22 @@ function beginRecording(){
       type:recorder.mimeType||'video/webm'
     });
 
-    stream.getTracks().forEach(track=>track.stop());
+    if(stream){
+      stream.getTracks().forEach(track=>track.stop());
+      stream=null;
+    }
 
     camera.classList.remove('hidden');
     hideCountdown();
-    statusText.textContent='Preparando tu recuerdo...';
-    recordingText.textContent='Enviando video a Google Drive...';
+    statusText.textContent='¡Listo! Guardando tu recuerdo...';
+    recordingText.textContent='';
     finish.classList.add('hidden');
+    backHome.classList.add('hidden');
 
     if(videoBlob.size>5500000){
       statusText.textContent='El video es demasiado grande. Debemos ajustar la grabación.';
       recordingText.textContent='No se ha enviado.';
+      backHome.classList.remove('hidden');
       return;
     }
 
@@ -491,16 +517,19 @@ function beginRecording(){
           }
         );
 
-        statusText.textContent='Solicitud de envío completada.';
-        recordingText.textContent='Comprueba que el video aparezca en Google Drive.';
+        statusText.textContent='¡Tu mensaje en video ha sido enviado!';
+        recordingText.textContent='';
+        backHome.classList.remove('hidden');
       }catch(error){
         statusText.textContent='No se pudo enviar el video.';
         recordingText.textContent='Intenta nuevamente.';
+        backHome.classList.remove('hidden');
       }
     };
 
     reader.onerror=()=>{
       statusText.textContent='Error al preparar el video.';
+      backHome.classList.remove('hidden');
     };
 
     reader.readAsDataURL(videoBlob);
@@ -526,13 +555,8 @@ function beginRecording(){
   };
 }
 
-document.getElementById('again').onclick=()=>{
-  done.classList.add('hidden');
-  welcome.classList.remove('hidden');
-  finish.classList.add('hidden');
-  hideCountdown();
-  recordingText.textContent='';
-};
+backHome.onclick=resetToWelcome;
+document.getElementById('again').onclick=resetToWelcome;
 </script>
 </body>
 </html>
