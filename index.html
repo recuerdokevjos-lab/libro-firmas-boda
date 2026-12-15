@@ -17,7 +17,12 @@
   --border:rgba(197,155,95,.45);
 }
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100vh}
+html,body{
+  margin:0;
+  width:100%;
+  height:100dvh;
+  overflow:hidden;
+}
 body{
   font-family:Georgia,"Times New Roman",serif;
   background:var(--bg);
@@ -28,16 +33,15 @@ body{
   padding:0;
   text-align:center;
   position:relative;
-  overflow-x:hidden;
 }
 
-/* Lienzo completo adaptado a pantalla horizontal de tablet */
+/* Lienzo ajustado al tamaño exacto de la pantalla */
 .page-frame{
   position:relative;
   width:100%;
-  min-height:100vh;
+  height:100dvh;
   background:var(--surface);
-  padding:28px 44px;
+  padding:16px 36px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -46,7 +50,7 @@ body{
 .page-frame::before{
   content:"";
   position:absolute;
-  inset:14px;
+  inset:10px;
   border:1px solid var(--border);
   pointer-events:none;
   z-index:2;
@@ -55,10 +59,10 @@ body{
 /* Esquinas de fondo en tono gris */
 .corner-bg{
   position:absolute;
-  width:clamp(140px,22vw,260px);
+  width:clamp(120px,18vw,220px);
   height:auto;
   pointer-events:none;
-  opacity:.35;
+  opacity:.32;
   z-index:1;
 }
 .corner-bg-tl{top:0;left:0}
@@ -69,7 +73,7 @@ body{
 /* Esquinas con flores de colores */
 .corner-color{
   position:absolute;
-  width:clamp(115px,18vw,215px);
+  width:clamp(100px,15vw,185px);
   height:auto;
   pointer-events:none;
   opacity:.95;
@@ -84,69 +88,75 @@ main{
   position:relative;
   z-index:3;
   width:100%;
-  max-width:760px;
+  max-width:780px;
+  max-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
 }
 
+/* Corona / monograma más grande y visible */
 .monogram{
-  width:clamp(95px,13vw,135px);
+  width:clamp(150px,20vw,220px);
   height:auto;
   display:block;
-  margin:0 auto 8px;
+  margin:0 auto 4px;
 }
 
 .divider{
-  width:140px;
+  width:130px;
   height:1px;
   background:linear-gradient(90deg,transparent,var(--gold),var(--terracotta),var(--gold),transparent);
-  margin:10px auto 12px;
+  margin:6px auto 8px;
 }
 
 h1{
-  font-size:clamp(28px,4vw,44px);
+  font-size:clamp(24px,3.4vw,38px);
   font-weight:normal;
   color:var(--navy);
-  margin:6px 0;
-  line-height:1.15;
+  margin:2px 0;
+  line-height:1.12;
 }
 h1 span{color:var(--terracotta)}
 
 .couple{
   font-style:italic;
-  font-size:clamp(20px,2.6vw,28px);
+  font-size:clamp(18px,2.2vw,25px);
   color:var(--terracotta);
-  margin:4px 0 10px;
+  margin:2px 0 6px;
 }
 
 p.lead{
   font-family:Arial,Helvetica,sans-serif;
-  font-size:clamp(14px,1.6vw,16px);
+  font-size:clamp(13px,1.45vw,15px);
   color:var(--muted);
-  line-height:1.55;
-  margin:0 auto 16px;
+  line-height:1.45;
+  margin:0 auto 10px;
   max-width:560px;
 }
 
 .hero-art{
-  width:clamp(150px,23vw,235px);
+  width:clamp(125px,18vw,190px);
   height:auto;
   display:block;
-  margin:6px auto 16px;
-  filter:drop-shadow(0 8px 16px rgba(75,61,51,.12));
+  margin:4px auto 10px;
+  filter:drop-shadow(0 6px 14px rgba(75,61,51,.12));
 }
 
 button{
   border:0;
   border-radius:999px;
-  padding:15px 34px;
+  padding:12px 30px;
   background:var(--terracotta);
   color:#fff;
   font-family:Arial,Helvetica,sans-serif;
-  font-size:16px;
+  font-size:15px;
   font-weight:600;
   letter-spacing:.3px;
-  margin:8px;
+  margin:4px 6px;
   cursor:pointer;
-  box-shadow:0 6px 18px rgba(200,90,50,.28);
+  box-shadow:0 6px 16px rgba(200,90,50,.28);
   transition:transform .15s ease,background .15s ease;
 }
 button:hover:not(:disabled){
@@ -155,44 +165,59 @@ button:hover:not(:disabled){
 }
 button:disabled{opacity:.55;cursor:not-allowed}
 
+.fs-btn{
+  position:fixed;
+  top:14px;
+  right:14px;
+  z-index:10;
+  padding:7px 14px;
+  font-size:12px;
+  background:rgba(255,253,249,.9);
+  color:var(--muted);
+  border:1px solid var(--border);
+  box-shadow:none;
+}
+.fs-btn:hover:not(:disabled){
+  background:#fff;
+  color:var(--ink);
+}
+
 .hint{
   font-family:Arial,Helvetica,sans-serif;
-  font-size:13px;
+  font-size:12px;
   color:var(--muted);
-  margin-top:8px;
+  margin-top:4px;
 }
 
 video{
   width:100%;
-  max-width:560px;
-  max-height:46vh;
+  max-width:540px;
+  max-height:42dvh;
   object-fit:cover;
   border-radius:16px;
   border:2px solid rgba(200,90,50,.35);
   background:#221c18;
-  margin:12px auto 8px;
+  margin:8px auto 6px;
   display:block;
 }
 
 #status{
   font-family:Arial,Helvetica,sans-serif;
   color:var(--ink);
-  margin:8px 0;
+  margin:4px 0;
 }
 #recording{
   color:var(--terracotta-dark);
   font-family:Arial,Helvetica,sans-serif;
   font-weight:600;
-  margin:8px 0 12px;
+  margin:4px 0 8px;
 }
 .hidden{display:none}
-
-@media (max-width:640px){
-  .page-frame{padding:24px 18px}
-}
 </style>
 </head>
 <body>
+<button type="button" id="fsToggle" class="fs-btn">Pantalla completa</button>
+
 <div class="page-frame">
   <!-- Esquinas de fondo en tono gris -->
   <img src="1797307495624.png" alt="" class="corner-bg corner-bg-tl">
@@ -245,6 +270,25 @@ const preview=document.getElementById('preview');
 const statusText=document.getElementById('status');
 const recordingText=document.getElementById('recording');
 const finish=document.getElementById('finish');
+const fsToggle=document.getElementById('fsToggle');
+
+fsToggle.onclick=async()=>{
+  try{
+    if(!document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+      fsToggle.textContent='Salir de pantalla completa';
+    }else{
+      await document.exitFullscreen();
+      fsToggle.textContent='Pantalla completa';
+    }
+  }catch(e){
+    statusText.textContent='Usa el menú del navegador para poner pantalla completa.';
+  }
+};
+
+document.addEventListener('fullscreenchange',()=>{
+  fsToggle.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa';
+});
 
 let stream=null;
 let recorder=null;
