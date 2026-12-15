@@ -211,7 +211,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   margin-top:4px;
 }
 
-/* Pantalla de cámara más amplia y clara */
+/* Pantalla de cámara amplia con cuenta regresiva centrada */
 #camera{
   width:100%;
   max-width:780px;
@@ -221,9 +221,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
   justify-content:center;
 }
 
-video{
+.camera-stage{
+  position:relative;
   width:100%;
   max-width:720px;
+  margin:6px auto 6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+video{
+  width:100%;
   height:56dvh;
   max-height:56dvh;
   object-fit:cover;
@@ -231,7 +240,6 @@ video{
   border:2px solid rgba(200,90,50,.45);
   box-shadow:0 10px 24px rgba(75,61,51,.14);
   background:#221c18;
-  margin:6px auto 8px;
   display:block;
 }
 
@@ -242,24 +250,33 @@ video{
   margin:2px 0;
 }
 
-/* Cuenta regresiva inicial muy visible */
+/* Cuenta regresiva centrada sobre el video, blanco al 50% de transparencia */
 #recording.countdown-mode{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:5;
   font-family:Georgia,"Times New Roman",serif;
-  font-size:clamp(38px,6vw,64px);
+  font-size:clamp(52px,8.5vw,92px);
   font-weight:bold;
   line-height:1.05;
-  color:#fff;
-  background:var(--terracotta);
-  border:3px solid var(--gold);
-  border-radius:20px;
-  padding:6px 28px;
-  margin:4px auto 8px;
-  box-shadow:0 8px 20px rgba(200,90,50,.32);
-  display:inline-block;
+  color:var(--navy);
+  background:rgba(255,255,255,.5);
+  backdrop-filter:blur(2px);
+  border:2px solid rgba(255,255,255,.75);
+  border-radius:24px;
+  padding:14px 36px;
+  margin:0;
+  box-shadow:0 8px 24px rgba(36,52,71,.18);
+  pointer-events:none;
+  white-space:nowrap;
 }
 
-/* Contador de 30 segundos más discreto */
+/* Contador de 30 segundos discreto debajo del video */
 #recording.timer-mode{
+  position:static;
+  transform:none;
   font-family:Arial,Helvetica,sans-serif;
   font-size:12.5px;
   font-weight:500;
@@ -288,6 +305,10 @@ video{
   video{
     height:46dvh;
     max-height:46dvh;
+  }
+  #recording.countdown-mode{
+    padding:10px 26px;
+    white-space:normal;
   }
 }
 </style>
@@ -328,8 +349,10 @@ video{
 
     <section id="camera" class="hidden">
       <p id="status">Preparando la cámara...</p>
-      <video id="preview" autoplay muted playsinline></video>
-      <p id="recording" class="timer-mode"></p>
+      <div class="camera-stage">
+        <video id="preview" autoplay muted playsinline></video>
+        <p id="recording" class="timer-mode"></p>
+      </div>
       <button id="finish" class="hidden">Finalizar grabación</button>
     </section>
 
