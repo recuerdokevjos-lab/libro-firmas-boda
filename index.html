@@ -35,13 +35,12 @@ body{
   position:relative;
 }
 
-/* Lienzo ajustado al tamaño exacto de la pantalla */
 .page-frame{
   position:relative;
   width:100%;
   height:100dvh;
   background:var(--surface);
-  padding:14px 36px;
+  padding:20px 44px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -50,16 +49,15 @@ body{
 .page-frame::before{
   content:"";
   position:absolute;
-  inset:10px;
+  inset:12px;
   border:1px solid var(--border);
   pointer-events:none;
   z-index:2;
 }
 
-/* Esquinas de fondo en tono gris */
 .corner-bg{
   position:absolute;
-  width:clamp(120px,18vw,220px);
+  width:clamp(130px,18vw,220px);
   height:auto;
   pointer-events:none;
   opacity:.32;
@@ -70,10 +68,9 @@ body{
 .corner-bg-bl{bottom:0;left:0;transform:scaleY(-1)}
 .corner-bg-br{bottom:0;right:0;transform:scale(-1,-1)}
 
-/* Esquinas con flores de colores */
 .corner-color{
   position:absolute;
-  width:clamp(100px,15vw,185px);
+  width:clamp(110px,15vw,190px);
   height:auto;
   pointer-events:none;
   opacity:.95;
@@ -88,7 +85,7 @@ main{
   position:relative;
   z-index:3;
   width:100%;
-  max-width:800px;
+  max-width:960px;
   max-height:100%;
   display:flex;
   flex-direction:column;
@@ -96,67 +93,88 @@ main{
   justify-content:center;
 }
 
-/* Corona / monograma con mayor presencia */
+/* Distribución horizontal equilibrada en pantallas amplias */
+.welcome-grid{
+  width:100%;
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  align-items:center;
+  gap:28px;
+}
+
+.welcome-info{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.welcome-action{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
 .monogram{
-  width:clamp(185px,24vw,270px);
-  max-height:20dvh;
+  width:clamp(170px,21vw,250px);
+  max-height:22dvh;
   object-fit:contain;
   height:auto;
   display:block;
-  margin:0 auto 2px;
+  margin:0 auto 4px;
 }
 
 .divider{
-  width:120px;
+  width:130px;
   height:1px;
   background:linear-gradient(90deg,transparent,var(--gold),var(--terracotta),var(--gold),transparent);
-  margin:4px auto 6px;
+  margin:6px auto 8px;
 }
 
 h1{
-  font-size:clamp(22px,3.2vw,36px);
+  font-size:clamp(26px,3.5vw,42px);
   font-weight:normal;
   color:var(--navy);
-  margin:1px 0;
-  line-height:1.1;
+  margin:2px 0;
+  line-height:1.12;
 }
 h1 span{color:var(--terracotta)}
 
 .couple{
   font-style:italic;
-  font-size:clamp(17px,2.1vw,24px);
+  font-size:clamp(19px,2.3vw,26px);
   color:var(--terracotta);
-  margin:1px 0 4px;
+  margin:2px 0 8px;
 }
 
 p.lead{
   font-family:Arial,Helvetica,sans-serif;
-  font-size:clamp(12.5px,1.4vw,14.5px);
+  font-size:clamp(13.5px,1.5vw,16px);
   color:var(--muted);
-  line-height:1.38;
-  margin:0 auto 8px;
-  max-width:560px;
+  line-height:1.45;
+  margin:0 auto;
+  max-width:460px;
 }
 
-/* Sobre más grande */
 .hero-art{
-  width:clamp(165px,23vw,255px);
-  max-height:24dvh;
+  width:clamp(190px,25vw,290px);
+  max-height:34dvh;
   object-fit:contain;
   height:auto;
   display:block;
-  margin:2px auto 8px;
-  filter:drop-shadow(0 6px 14px rgba(75,61,51,.12));
+  margin:0 auto 12px;
+  filter:drop-shadow(0 8px 16px rgba(75,61,51,.14));
 }
 
 button{
   border:0;
   border-radius:999px;
-  padding:11px 30px;
+  padding:13px 34px;
   background:var(--terracotta);
   color:#fff;
   font-family:Arial,Helvetica,sans-serif;
-  font-size:15px;
+  font-size:15.5px;
   font-weight:600;
   letter-spacing:.3px;
   margin:4px 6px;
@@ -189,15 +207,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 .hint{
   font-family:Arial,Helvetica,sans-serif;
-  font-size:12px;
+  font-size:12.5px;
   color:var(--muted);
-  margin-top:3px;
+  margin-top:4px;
 }
 
 video{
   width:100%;
-  max-width:540px;
-  max-height:42dvh;
+  max-width:560px;
+  max-height:44dvh;
   object-fit:cover;
   border-radius:16px;
   border:2px solid rgba(200,90,50,.35);
@@ -218,6 +236,16 @@ video{
   margin:4px 0 8px;
 }
 .hidden{display:none}
+
+@media (max-width:720px){
+  .welcome-grid{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .hero-art{
+    max-height:22dvh;
+  }
+}
 </style>
 </head>
 <body>
@@ -237,19 +265,21 @@ video{
   <img src="Kevin_20261214_220426_0000.png" alt="" class="corner-color corner-color-br">
 
   <main>
-    <img src="Nuestra%20Boda_20261214_220302_0000.png" alt="Monograma K & J" class="monogram">
-    <div class="divider"></div>
-    <h1>Nuestro libro <span>de recuerdos</span></h1>
-    <div class="couple">Kevin &amp; Joselin</div>
-    <p class="lead">Este día será aún más especial con tus palabras.<br>
-    Déjanos un mensaje en video que podamos recordar siempre.</p>
-
-    <section id="welcome">
-      <img src="Kevin_20261214_220344_0000.png" alt="Detalle de recuerdo" class="hero-art">
-      <div>
-        <button id="start">Grabar mi mensaje</button>
+    <section id="welcome" class="welcome-grid">
+      <div class="welcome-info">
+        <img src="Nuestra%20Boda_20261214_220302_0000.png" alt="Monograma K & J" class="monogram">
+        <div class="divider"></div>
+        <h1>Nuestro libro <span>de recuerdos</span></h1>
+        <div class="couple">Kevin &amp; Joselin</div>
+        <p class="lead">Este día será aún más especial con tus palabras.<br>
+        Déjanos un mensaje en video que podamos recordar siempre.</p>
       </div>
-      <div class="hint">Toca el botón para encender la cámara (hasta 30 segundos)</div>
+
+      <div class="welcome-action">
+        <img src="Kevin_20261214_220344_0000.png" alt="Detalle de recuerdo" class="hero-art">
+        <button id="start">Grabar mi mensaje</button>
+        <div class="hint">Toca el botón para encender la cámara (hasta 30 segundos)</div>
+      </div>
     </section>
 
     <section id="camera" class="hidden">
