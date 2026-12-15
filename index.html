@@ -40,7 +40,7 @@ body{
   width:100%;
   height:100dvh;
   background:var(--surface);
-  padding:20px 44px;
+  padding:16px 36px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -57,7 +57,7 @@ body{
 
 .corner-bg{
   position:absolute;
-  width:clamp(130px,18vw,220px);
+  width:clamp(120px,17vw,210px);
   height:auto;
   pointer-events:none;
   opacity:.32;
@@ -70,7 +70,7 @@ body{
 
 .corner-color{
   position:absolute;
-  width:clamp(110px,15vw,190px);
+  width:clamp(100px,14vw,180px);
   height:auto;
   pointer-events:none;
   opacity:.95;
@@ -85,7 +85,7 @@ main{
   position:relative;
   z-index:3;
   width:100%;
-  max-width:960px;
+  max-width:1080px;
   max-height:100%;
   display:flex;
   flex-direction:column;
@@ -93,13 +93,12 @@ main{
   justify-content:center;
 }
 
-/* Distribución horizontal equilibrada en pantallas amplias */
 .welcome-grid{
   width:100%;
   display:grid;
-  grid-template-columns:1.1fr .9fr;
+  grid-template-columns:1fr 1fr;
   align-items:center;
-  gap:28px;
+  gap:24px;
 }
 
 .welcome-info{
@@ -116,9 +115,10 @@ main{
   justify-content:center;
 }
 
+/* Corona más grande */
 .monogram{
-  width:clamp(170px,21vw,250px);
-  max-height:22dvh;
+  width:clamp(210px,27vw,320px);
+  max-height:28dvh;
   object-fit:contain;
   height:auto;
   display:block;
@@ -129,41 +129,42 @@ main{
   width:130px;
   height:1px;
   background:linear-gradient(90deg,transparent,var(--gold),var(--terracotta),var(--gold),transparent);
-  margin:6px auto 8px;
+  margin:5px auto 7px;
 }
 
 h1{
-  font-size:clamp(26px,3.5vw,42px);
+  font-size:clamp(24px,3.2vw,38px);
   font-weight:normal;
   color:var(--navy);
-  margin:2px 0;
+  margin:1px 0;
   line-height:1.12;
 }
 h1 span{color:var(--terracotta)}
 
 .couple{
   font-style:italic;
-  font-size:clamp(19px,2.3vw,26px);
+  font-size:clamp(18px,2.2vw,25px);
   color:var(--terracotta);
-  margin:2px 0 8px;
+  margin:2px 0 6px;
 }
 
 p.lead{
   font-family:Arial,Helvetica,sans-serif;
-  font-size:clamp(13.5px,1.5vw,16px);
+  font-size:clamp(13px,1.4vw,15px);
   color:var(--muted);
-  line-height:1.45;
+  line-height:1.4;
   margin:0 auto;
-  max-width:460px;
+  max-width:440px;
 }
 
+/* Sobre más grande */
 .hero-art{
-  width:clamp(190px,25vw,290px);
-  max-height:34dvh;
+  width:clamp(240px,32vw,370px);
+  max-height:46dvh;
   object-fit:contain;
   height:auto;
   display:block;
-  margin:0 auto 12px;
+  margin:0 auto 10px;
   filter:drop-shadow(0 8px 16px rgba(75,61,51,.14));
 }
 
@@ -243,7 +244,10 @@ video{
     gap:10px;
   }
   .hero-art{
-    max-height:22dvh;
+    max-height:24dvh;
+  }
+  .monogram{
+    max-height:18dvh;
   }
 }
 </style>
