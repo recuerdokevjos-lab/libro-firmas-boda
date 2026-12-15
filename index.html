@@ -283,6 +283,27 @@ video{
   margin:4px auto 8px;
 }
 
+#done{
+  max-width:560px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+
+.thanks-badge{
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--terracotta-dark);
+  background:rgba(200,90,50,.12);
+  border:1px solid rgba(200,90,50,.28);
+  border-radius:999px;
+  padding:6px 18px;
+  margin-bottom:4px;
+}
+
 .hidden{display:none !important}
 
 @media (max-width:720px){
@@ -349,13 +370,14 @@ video{
       </div>
       <p id="recording"></p>
       <button id="finish" class="hidden">Finalizar grabación</button>
-      <button id="backHome" class="hidden">Grabar otro mensaje</button>
+      <button id="backHome" class="hidden">Volver al inicio</button>
     </section>
 
     <section id="done" class="hidden">
+      <div class="thanks-badge" id="confirmBadge">Envío confirmado</div>
       <h1>¡Muchas <span>gracias!</span></h1>
-      <p class="lead">Tu mensaje es un recuerdo muy especial para nosotros.</p>
-      <button id="again">Volver al inicio</button>
+      <p class="lead">Tu mensaje en video ya quedó guardado con mucho cariño para nosotros.</p>
+      <button id="again">Volver ahora</button>
     </section>
   </main>
 </div>
@@ -372,6 +394,14 @@ const finish=document.getElementById('finish');
 const backHome=document.getElementById('backHome');
 const fsToggle=document.getElementById('fsToggle');
 
+let stream=null;
+let recorder=null;
+let chunks=[];
+let countdown=null;
+let recordingTimer=null;
+let returnTimeout=null;
+let elapsed=0;
+
 function showCountdown(text){
   countdownOverlay.textContent=text;
   countdownOverlay.classList.remove('hidden');
@@ -382,8 +412,14 @@ function hideCountdown(){
   countdownOverlay.classList.add('hidden');
 }
 
-function resetToWelcome(){
+function clearAllTimers(){
   clearInterval(countdown);
+  clearInterval(recordingTimer);
+  clearTimeout(returnTimeout);
+}
+
+function resetToWelcome(){
+  clearAllTimers();
   if(stream){
     stream.getTracks().forEach(track=>track.stop());
     stream=null;
@@ -397,6 +433,15 @@ function resetToWelcome(){
   camera.classList.add('hidden');
   done.classList.add('hidden');
   welcome.classList.remove('hidden');
+}
+
+function showThanksAndReturn(){
+  clearAllTimers();
+  camera.classList.add('hidden');
+  done.classList.remove('hidden');
+  returnTimeout=setTimeout(()=>{
+    resetToWelcome();
+  },3000);
 }
 
 fsToggle.onclick=async()=>{
@@ -417,14 +462,10 @@ document.addEventListener('fullscreenchange',()=>{
   fsToggle.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa';
 });
 
-let stream=null;
-let recorder=null;
-let chunks=[];
-let countdown=null;
-let elapsed=0;
-
 document.getElementById('start').onclick=async()=>{
+  clearAllTimers();
   welcome.classList.add('hidden');
+  done.classList.add('hidden');
   camera.classList.remove('hidden');
   backHome.classList.add('hidden');
   recordingText.textContent='';
@@ -477,6 +518,8 @@ function beginRecording(){
   };
 
   recorder.onstop=async()=>{
+    clearInterval(recordingTimer);
+
     const videoBlob=new Blob(chunks,{
       type:recorder.mimeType||'video/webm'
     });
@@ -488,7 +531,7 @@ function beginRecording(){
 
     camera.classList.remove('hidden');
     hideCountdown();
-    statusText.textContent='¡Listo! Guardando tu recuerdo...';
+    statusText.textContent='Enviando video...';
     recordingText.textContent='';
     finish.classList.add('hidden');
     backHome.classList.add('hidden');
@@ -517,9 +560,7 @@ function beginRecording(){
           }
         );
 
-        statusText.textContent='¡Tu mensaje en video ha sido enviado!';
-        recordingText.textContent='';
-        backHome.classList.remove('hidden');
+        showThanksAndReturn();
       }catch(error){
         statusText.textContent='No se pudo enviar el video.';
         recordingText.textContent='Intenta nuevamente.';
@@ -541,16 +582,16 @@ function beginRecording(){
   finish.disabled=false;
   finish.textContent='Finalizar grabación';
   recordingText.textContent='Grabando: 0 / 30 segundos';
-  const timer=setInterval(()=>{
+  recordingTimer=setInterval(()=>{
     elapsed++;
     recordingText.textContent='Grabando: '+elapsed+' / 30 segundos';
     if(elapsed>=30){
-      clearInterval(timer);
-      recorder.stop();
+      clearInterval(recordingTimer);
+      if(recorder && recorder.state==='recording')recorder.stop();
     }
   },1000);
   finish.onclick=()=>{
-    clearInterval(timer);
+    clearInterval(recordingTimer);
     if(recorder && recorder.state==='recording')recorder.stop();
   };
 }
