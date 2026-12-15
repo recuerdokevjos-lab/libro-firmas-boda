@@ -226,9 +226,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   width:100%;
   max-width:720px;
   margin:6px auto 6px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
 }
 
 video{
@@ -273,18 +270,20 @@ video{
   white-space:nowrap;
 }
 
-/* Contador de 30 segundos discreto debajo del video */
+/* Contador de 30 segundos centrado debajo del video como antes */
 #recording.timer-mode{
   position:static;
   transform:none;
+  width:100%;
+  text-align:center;
   font-family:Arial,Helvetica,sans-serif;
-  font-size:12.5px;
+  font-size:13px;
   font-weight:500;
   color:var(--muted);
   background:transparent;
   border:0;
   padding:2px 8px;
-  margin:2px auto 6px;
+  margin:4px auto 8px;
   box-shadow:none;
   display:block;
 }
@@ -351,8 +350,9 @@ video{
       <p id="status">Preparando la cámara...</p>
       <div class="camera-stage">
         <video id="preview" autoplay muted playsinline></video>
-        <p id="recording" class="timer-mode"></p>
+        <p id="countdownOverlay" class="countdown-mode hidden"></p>
       </div>
+      <p id="recording" class="timer-mode"></p>
       <button id="finish" class="hidden">Finalizar grabación</button>
     </section>
 
@@ -370,13 +370,19 @@ const camera=document.getElementById('camera');
 const done=document.getElementById('done');
 const preview=document.getElementById('preview');
 const statusText=document.getElementById('status');
+const countdownOverlay=document.getElementById('countdownOverlay');
 const recordingText=document.getElementById('recording');
 const finish=document.getElementById('finish');
 const fsToggle=document.getElementById('fsToggle');
 
-function setCountdownStyle(active){
-  recordingText.classList.toggle('countdown-mode',active);
-  recordingText.classList.toggle('timer-mode',!active);
+function showCountdown(text){
+  countdownOverlay.textContent=text;
+  countdownOverlay.classList.remove('hidden');
+}
+
+function hideCountdown(){
+  countdownOverlay.textContent='';
+  countdownOverlay.classList.add('hidden');
 }
 
 fsToggle.onclick=async()=>{
@@ -406,7 +412,8 @@ let elapsed=0;
 document.getElementById('start').onclick=async()=>{
   welcome.classList.add('hidden');
   camera.classList.remove('hidden');
-  setCountdownStyle(true);
+  recordingText.textContent='';
+  hideCountdown();
   statusText.textContent='Solicitando permiso para usar la cámara...';
 
   try{
@@ -417,24 +424,29 @@ document.getElementById('start').onclick=async()=>{
     preview.srcObject=stream;
     statusText.textContent='Prepárate para hablar...';
     let n=3;
-    recordingText.textContent=n;
+    showCountdown(n);
     countdown=setInterval(()=>{
       n--;
-      recordingText.textContent=n>0?n:'¡Grabando!';
-      if(n<=0){
+      if(n>0){
+        showCountdown(n);
+      }else{
+        showCountdown('¡Grabando!');
         clearInterval(countdown);
-        beginRecording();
+        setTimeout(()=>{
+          hideCountdown();
+          beginRecording();
+        },450);
       }
     },1000);
   }catch(error){
-    setCountdownStyle(false);
+    hideCountdown();
     statusText.textContent='No se pudo acceder a la cámara. Revisa los permisos del navegador.';
   }
 };
 
 function beginRecording(){
   chunks=[];
-  setCountdownStyle(false);
+  hideCountdown();
   let options={};
   if(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')){
     options.mimeType='video/webm;codecs=vp8,opus';
@@ -456,7 +468,7 @@ function beginRecording(){
     stream.getTracks().forEach(track=>track.stop());
 
     camera.classList.remove('hidden');
-    setCountdownStyle(false);
+    hideCountdown();
     statusText.textContent='Preparando tu recuerdo...';
     recordingText.textContent='Enviando video a Google Drive...';
     finish.classList.add('hidden');
@@ -523,7 +535,7 @@ document.getElementById('again').onclick=()=>{
   done.classList.add('hidden');
   welcome.classList.remove('hidden');
   finish.classList.add('hidden');
-  setCountdownStyle(false);
+  hideCountdown();
   recordingText.textContent='';
 };
 </script>
