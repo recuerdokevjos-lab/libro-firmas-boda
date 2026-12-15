@@ -211,7 +211,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   margin-top:4px;
 }
 
-/* Pantalla de cámara amplia con cuenta regresiva centrada */
+/* Pantalla de cámara amplia */
 #camera{
   width:100%;
   max-width:780px;
@@ -221,11 +221,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
   justify-content:center;
 }
 
+#status{
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:14px;
+  color:var(--muted);
+  margin:2px 0 4px;
+}
+
 .camera-stage{
   position:relative;
   width:100%;
   max-width:720px;
-  margin:6px auto 6px;
+  margin:0 auto 6px;
 }
 
 video{
@@ -240,15 +247,8 @@ video{
   display:block;
 }
 
-#status{
-  font-family:Arial,Helvetica,sans-serif;
-  font-size:14px;
-  color:var(--muted);
-  margin:2px 0;
-}
-
-/* Cuenta regresiva centrada sobre el video, blanco al 50% de transparencia */
-#recording.countdown-mode{
+/* Cuenta regresiva al centro del cuadro de cámara, blanco al 50% de transparencia */
+.countdown-mode{
   position:absolute;
   top:50%;
   left:50%;
@@ -270,274 +270,13 @@ video{
   white-space:nowrap;
 }
 
-/* Contador de 30 segundos centrado debajo del video como antes */
-#recording.timer-mode{
-  position:static;
-  transform:none;
+/* Recuento centrado en la parte de abajo del cuadro de la cámara */
+#recording{
   width:100%;
+  max-width:720px;
   text-align:center;
   font-family:Arial,Helvetica,sans-serif;
   font-size:13px;
   font-weight:500;
   color:var(--muted);
-  background:transparent;
-  border:0;
-  padding:2px 8px;
-  margin:4px auto 8px;
-  box-shadow:none;
-  display:block;
-}
-
-.hidden{display:none !important}
-
-@media (max-width:720px){
-  .welcome-grid{
-    grid-template-columns:1fr;
-    gap:10px;
-  }
-  .hero-art{
-    max-height:24dvh;
-  }
-  .monogram{
-    max-height:18dvh;
-  }
-  video{
-    height:46dvh;
-    max-height:46dvh;
-  }
-  #recording.countdown-mode{
-    padding:10px 26px;
-    white-space:normal;
-  }
-}
-</style>
-</head>
-<body>
-<button type="button" id="fsToggle" class="fs-btn">Pantalla completa</button>
-
-<div class="page-frame">
-  <!-- Esquinas de fondo en tono gris -->
-  <img src="1797307495624.png" alt="" class="corner-bg corner-bg-tl">
-  <img src="1797307495624.png" alt="" class="corner-bg corner-bg-tr">
-  <img src="1797307495624.png" alt="" class="corner-bg corner-bg-bl">
-  <img src="1797307495624.png" alt="" class="corner-bg corner-bg-br">
-
-  <!-- Esquinas con flores de colores -->
-  <img src="Kevin_20261214_220426_0000.png" alt="" class="corner-color corner-color-tl">
-  <img src="Kevin_20261214_220426_0000.png" alt="" class="corner-color corner-color-tr">
-  <img src="Kevin_20261214_220426_0000.png" alt="" class="corner-color corner-color-bl">
-  <img src="Kevin_20261214_220426_0000.png" alt="" class="corner-color corner-color-br">
-
-  <main>
-    <section id="welcome" class="welcome-grid">
-      <div class="welcome-info">
-        <img src="Nuestra%20Boda_20261214_220302_0000.png" alt="Monograma K & J" class="monogram">
-        <div class="divider"></div>
-        <h1>Nuestro libro <span>de recuerdos</span></h1>
-        <div class="couple">Kevin &amp; Joselin</div>
-        <p class="lead">Este día será aún más especial con tus palabras.<br>
-        Déjanos un mensaje en video que podamos recordar siempre.</p>
-      </div>
-
-      <div class="welcome-action">
-        <img src="Kevin_20261214_220344_0000.png" alt="Detalle de recuerdo" class="hero-art">
-        <button id="start">Grabar mi mensaje</button>
-        <div class="hint">Toca el botón para encender la cámara (hasta 30 segundos)</div>
-      </div>
-    </section>
-
-    <section id="camera" class="hidden">
-      <p id="status">Preparando la cámara...</p>
-      <div class="camera-stage">
-        <video id="preview" autoplay muted playsinline></video>
-        <p id="countdownOverlay" class="countdown-mode hidden"></p>
-      </div>
-      <p id="recording" class="timer-mode"></p>
-      <button id="finish" class="hidden">Finalizar grabación</button>
-    </section>
-
-    <section id="done" class="hidden">
-      <h1>¡Muchas <span>gracias!</span></h1>
-      <p class="lead">Tu mensaje es un recuerdo muy especial para nosotros.</p>
-      <button id="again">Volver al inicio</button>
-    </section>
-  </main>
-</div>
-
-<script>
-const welcome=document.getElementById('welcome');
-const camera=document.getElementById('camera');
-const done=document.getElementById('done');
-const preview=document.getElementById('preview');
-const statusText=document.getElementById('status');
-const countdownOverlay=document.getElementById('countdownOverlay');
-const recordingText=document.getElementById('recording');
-const finish=document.getElementById('finish');
-const fsToggle=document.getElementById('fsToggle');
-
-function showCountdown(text){
-  countdownOverlay.textContent=text;
-  countdownOverlay.classList.remove('hidden');
-}
-
-function hideCountdown(){
-  countdownOverlay.textContent='';
-  countdownOverlay.classList.add('hidden');
-}
-
-fsToggle.onclick=async()=>{
-  try{
-    if(!document.fullscreenElement){
-      await document.documentElement.requestFullscreen();
-      fsToggle.textContent='Salir de pantalla completa';
-    }else{
-      await document.exitFullscreen();
-      fsToggle.textContent='Pantalla completa';
-    }
-  }catch(e){
-    statusText.textContent='Usa el menú del navegador para poner pantalla completa.';
-  }
-};
-
-document.addEventListener('fullscreenchange',()=>{
-  fsToggle.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa';
-});
-
-let stream=null;
-let recorder=null;
-let chunks=[];
-let countdown=null;
-let elapsed=0;
-
-document.getElementById('start').onclick=async()=>{
-  welcome.classList.add('hidden');
-  camera.classList.remove('hidden');
-  recordingText.textContent='';
-  hideCountdown();
-  statusText.textContent='Solicitando permiso para usar la cámara...';
-
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:'user',width:{ideal:1280}},
-      audio:true
-    });
-    preview.srcObject=stream;
-    statusText.textContent='Prepárate para hablar...';
-    let n=3;
-    showCountdown(n);
-    countdown=setInterval(()=>{
-      n--;
-      if(n>0){
-        showCountdown(n);
-      }else{
-        showCountdown('¡Grabando!');
-        clearInterval(countdown);
-        setTimeout(()=>{
-          hideCountdown();
-          beginRecording();
-        },450);
-      }
-    },1000);
-  }catch(error){
-    hideCountdown();
-    statusText.textContent='No se pudo acceder a la cámara. Revisa los permisos del navegador.';
-  }
-};
-
-function beginRecording(){
-  chunks=[];
-  hideCountdown();
-  let options={};
-  if(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')){
-    options.mimeType='video/webm;codecs=vp8,opus';
-  }
-  recorder=new MediaRecorder(stream,{
-    ...options,
-    videoBitsPerSecond:1000000,
-    audioBitsPerSecond:64000
-  });
-  recorder.ondataavailable=e=>{
-    if(e.data.size>0)chunks.push(e.data);
-  };
-
-  recorder.onstop=async()=>{
-    const videoBlob=new Blob(chunks,{
-      type:recorder.mimeType||'video/webm'
-    });
-
-    stream.getTracks().forEach(track=>track.stop());
-
-    camera.classList.remove('hidden');
-    hideCountdown();
-    statusText.textContent='Preparando tu recuerdo...';
-    recordingText.textContent='Enviando video a Google Drive...';
-    finish.classList.add('hidden');
-
-    if(videoBlob.size>5500000){
-      statusText.textContent='El video es demasiado grande. Debemos ajustar la grabación.';
-      recordingText.textContent='No se ha enviado.';
-      return;
-    }
-
-    const reader=new FileReader();
-
-    reader.onload=async()=>{
-      try{
-        const params=new URLSearchParams();
-        params.append('videoData',reader.result);
-        params.append('mimeType',videoBlob.type);
-
-        await fetch(
-          'https://script.google.com/macros/s/AKfycbyJKAyE88F1tlIaLosAaiwAsxbbZa2J0zD21pHgs9dAli16tsRwWi736xD-K_5EK0xp/exec',
-          {
-            method:'POST',
-            mode:'no-cors',
-            body:params
-          }
-        );
-
-        statusText.textContent='Solicitud de envío completada.';
-        recordingText.textContent='Comprueba que el video aparezca en Google Drive.';
-      }catch(error){
-        statusText.textContent='No se pudo enviar el video.';
-        recordingText.textContent='Intenta nuevamente.';
-      }
-    };
-
-    reader.onerror=()=>{
-      statusText.textContent='Error al preparar el video.';
-    };
-
-    reader.readAsDataURL(videoBlob);
-  };
-
-  recorder.start();
-  elapsed=0;
-  finish.classList.remove('hidden');
-  finish.disabled=false;
-  finish.textContent='Finalizar grabación';
-  recordingText.textContent='Grabando: 0 / 30 segundos';
-  const timer=setInterval(()=>{
-    elapsed++;
-    recordingText.textContent='Grabando: '+elapsed+' / 30 segundos';
-    if(elapsed>=30){
-      clearInterval(timer);
-      recorder.stop();
-    }
-  },1000);
-  finish.onclick=()=>{
-    clearInterval(timer);
-    if(recorder && recorder.state==='recording')recorder.stop();
-  };
-}
-
-document.getElementById('again').onclick=()=>{
-  done.classList.add('hidden');
-  welcome.classList.remove('hidden');
-  finish.classList.add('hidden');
-  hideCountdown();
-  recordingText.textContent='';
-};
-</script>
-</body>
-</html>
+  margin:4px auto 
