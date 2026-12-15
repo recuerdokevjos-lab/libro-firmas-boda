@@ -115,10 +115,9 @@ main{
   justify-content:center;
 }
 
-/* Corona más grande */
 .monogram{
-  width:clamp(210px,27vw,320px);
-  max-height:28dvh;
+  width:clamp(170px,21vw,250px);
+  max-height:22dvh;
   object-fit:contain;
   height:auto;
   display:block;
@@ -157,10 +156,9 @@ p.lead{
   max-width:440px;
 }
 
-/* Sobre más grande */
 .hero-art{
-  width:clamp(240px,32vw,370px);
-  max-height:46dvh;
+  width:clamp(190px,25vw,290px);
+  max-height:34dvh;
   object-fit:contain;
   height:auto;
   display:block;
@@ -213,30 +211,68 @@ button:disabled{opacity:.55;cursor:not-allowed}
   margin-top:4px;
 }
 
+/* Pantalla de cámara más amplia y clara */
+#camera{
+  width:100%;
+  max-width:780px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
 video{
   width:100%;
-  max-width:560px;
-  max-height:44dvh;
+  max-width:720px;
+  height:56dvh;
+  max-height:56dvh;
   object-fit:cover;
-  border-radius:16px;
-  border:2px solid rgba(200,90,50,.35);
+  border-radius:18px;
+  border:2px solid rgba(200,90,50,.45);
+  box-shadow:0 10px 24px rgba(75,61,51,.14);
   background:#221c18;
-  margin:8px auto 6px;
+  margin:6px auto 8px;
   display:block;
 }
 
 #status{
   font-family:Arial,Helvetica,sans-serif;
-  color:var(--ink);
-  margin:4px 0;
+  font-size:14px;
+  color:var(--muted);
+  margin:2px 0;
 }
-#recording{
-  color:var(--terracotta-dark);
+
+/* Cuenta regresiva inicial muy visible */
+#recording.countdown-mode{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(38px,6vw,64px);
+  font-weight:bold;
+  line-height:1.05;
+  color:#fff;
+  background:var(--terracotta);
+  border:3px solid var(--gold);
+  border-radius:20px;
+  padding:6px 28px;
+  margin:4px auto 8px;
+  box-shadow:0 8px 20px rgba(200,90,50,.32);
+  display:inline-block;
+}
+
+/* Contador de 30 segundos más discreto */
+#recording.timer-mode{
   font-family:Arial,Helvetica,sans-serif;
-  font-weight:600;
-  margin:4px 0 8px;
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  padding:2px 8px;
+  margin:2px auto 6px;
+  box-shadow:none;
+  display:block;
 }
-.hidden{display:none}
+
+.hidden{display:none !important}
 
 @media (max-width:720px){
   .welcome-grid{
@@ -248,6 +284,10 @@ video{
   }
   .monogram{
     max-height:18dvh;
+  }
+  video{
+    height:46dvh;
+    max-height:46dvh;
   }
 }
 </style>
@@ -289,7 +329,7 @@ video{
     <section id="camera" class="hidden">
       <p id="status">Preparando la cámara...</p>
       <video id="preview" autoplay muted playsinline></video>
-      <p id="recording"></p>
+      <p id="recording" class="timer-mode"></p>
       <button id="finish" class="hidden">Finalizar grabación</button>
     </section>
 
@@ -310,6 +350,11 @@ const statusText=document.getElementById('status');
 const recordingText=document.getElementById('recording');
 const finish=document.getElementById('finish');
 const fsToggle=document.getElementById('fsToggle');
+
+function setCountdownStyle(active){
+  recordingText.classList.toggle('countdown-mode',active);
+  recordingText.classList.toggle('timer-mode',!active);
+}
 
 fsToggle.onclick=async()=>{
   try{
@@ -338,6 +383,7 @@ let elapsed=0;
 document.getElementById('start').onclick=async()=>{
   welcome.classList.add('hidden');
   camera.classList.remove('hidden');
+  setCountdownStyle(true);
   statusText.textContent='Solicitando permiso para usar la cámara...';
 
   try{
@@ -346,7 +392,7 @@ document.getElementById('start').onclick=async()=>{
       audio:true
     });
     preview.srcObject=stream;
-    statusText.textContent='Prepárate...';
+    statusText.textContent='Prepárate para hablar...';
     let n=3;
     recordingText.textContent=n;
     countdown=setInterval(()=>{
@@ -358,12 +404,14 @@ document.getElementById('start').onclick=async()=>{
       }
     },1000);
   }catch(error){
+    setCountdownStyle(false);
     statusText.textContent='No se pudo acceder a la cámara. Revisa los permisos del navegador.';
   }
 };
 
 function beginRecording(){
   chunks=[];
+  setCountdownStyle(false);
   let options={};
   if(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')){
     options.mimeType='video/webm;codecs=vp8,opus';
@@ -385,6 +433,7 @@ function beginRecording(){
     stream.getTracks().forEach(track=>track.stop());
 
     camera.classList.remove('hidden');
+    setCountdownStyle(false);
     statusText.textContent='Preparando tu recuerdo...';
     recordingText.textContent='Enviando video a Google Drive...';
     finish.classList.add('hidden');
@@ -451,6 +500,7 @@ document.getElementById('again').onclick=()=>{
   done.classList.add('hidden');
   welcome.classList.remove('hidden');
   finish.classList.add('hidden');
+  setCountdownStyle(false);
   recordingText.textContent='';
 };
 </script>
