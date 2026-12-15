@@ -115,7 +115,6 @@ main{
   justify-content:center;
 }
 
-/* Corona K & J más grande */
 .monogram{
   width:clamp(240px,31vw,370px);
   max-height:33dvh;
@@ -212,6 +211,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
   margin-top:4px;
 }
 
+/* Marca Crea Jireh centrada en el borde inferior */
+.brand-credit{
+  position:absolute;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+.brand-credit img{
+  width:clamp(105px,11vw,145px);
+  height:auto;
+  object-fit:contain;
+  opacity:.88;
+  mix-blend-mode:multiply;
+}
+
 /* Pantalla de cámara amplia */
 #camera{
   width:100%;
@@ -248,7 +267,6 @@ video{
   display:block;
 }
 
-/* Cuenta regresiva al centro del cuadro de cámara, blanco al 50% de transparencia */
 .countdown-mode{
   position:absolute;
   top:50%;
@@ -271,7 +289,6 @@ video{
   white-space:nowrap;
 }
 
-/* Recuento centrado en la parte de abajo del cuadro de la cámara */
 #recording{
   width:100%;
   max-width:720px;
@@ -324,6 +341,9 @@ video{
   .countdown-mode{
     padding:10px 26px;
     white-space:normal;
+  }
+  .brand-credit img{
+    width:95px;
   }
 }
 </style>
@@ -380,12 +400,17 @@ video{
       <button id="again">Volver ahora</button>
     </section>
   </main>
+
+  <footer id="brandCredit" class="brand-credit">
+    <img src="1797342718258.jpg" alt="Crea Jireh">
+  </footer>
 </div>
 
 <script>
 const welcome=document.getElementById('welcome');
 const camera=document.getElementById('camera');
 const done=document.getElementById('done');
+const brandCredit=document.getElementById('brandCredit');
 const preview=document.getElementById('preview');
 const statusText=document.getElementById('status');
 const countdownOverlay=document.getElementById('countdownOverlay');
@@ -433,12 +458,14 @@ function resetToWelcome(){
   camera.classList.add('hidden');
   done.classList.add('hidden');
   welcome.classList.remove('hidden');
+  brandCredit.classList.remove('hidden');
 }
 
 function showThanksAndReturn(){
   clearAllTimers();
   camera.classList.add('hidden');
   done.classList.remove('hidden');
+  brandCredit.classList.remove('hidden');
   returnTimeout=setTimeout(()=>{
     resetToWelcome();
   },3000);
@@ -466,6 +493,7 @@ document.getElementById('start').onclick=async()=>{
   clearAllTimers();
   welcome.classList.add('hidden');
   done.classList.add('hidden');
+  brandCredit.classList.add('hidden');
   camera.classList.remove('hidden');
   backHome.classList.add('hidden');
   recordingText.textContent='';
